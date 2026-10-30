@@ -46,13 +46,34 @@ public class StrategyCameraController_UpdateInput_Patch
 		var doLookEnable = false;
 		if (!GameInput.IsMouseOverUI(out _, out _))
 		{
-			doPanning = GameInput.Shared.PanCameraPressed; //TODO why unused
+			doPanning = GameInput.Shared.PanCameraPressed;
 			doLookEnable = Input.GetMouseButtonDown(Constants.RIGHT_MOUSE_BUTTON);
 		}
 
 		if (GameInput.IsMouseOverGameWindow() && Math.Abs(Input.mouseScrollDelta.y) > 1.0 / 1000.0)
 		{
 			__instance._distanceInput = -Input.mouseScrollDelta.y;
+		}
+		
+		if (doPanning)
+		{
+			__instance._panning = true;
+			__instance._panStartMousePosition = Input.mousePosition;
+			__instance._panLastMousePosition = __instance._panStartMousePosition;
+			__instance._panPixelDelta = Vector2.zero;
+			__instance._panDragPixels = 0.0f;
+		}
+		else if (__instance._panning && GameInput.Shared.PanCameraHeld)
+		{
+			Vector3 mousePosition = Input.mousePosition;
+			Vector2 vector2 = mousePosition - __instance._panLastMousePosition;
+			__instance._panLastMousePosition = mousePosition;
+			__instance._panPixelDelta += vector2;
+			__instance._panDragPixels = Mathf.Max(__instance._panDragPixels, Vector3.Distance(mousePosition, __instance._panStartMousePosition));
+		}
+		else
+		{
+			__instance._panning = false;
 		}
 
 		// ======= this is changed: ======
@@ -65,11 +86,11 @@ public class StrategyCameraController_UpdateInput_Patch
 
 				if (__instance._rotateStarted)
 				{
-					Cursor.lockState = CursorLockMode.Locked;
+					UIStateArbiter.MouseLookActive = true;
 				}
 				else
 				{
-					Cursor.lockState = CursorLockMode.None;
+					UIStateArbiter.MouseLookActive = false;
 				}
 			}
 			else
@@ -108,11 +129,10 @@ public class StrategyCameraController_UpdateInput_Patch
 		return Constants.SKIP_ORIGINAL;
 	}
 
-	[HarmonyPatch(typeof(StrategyCameraController))]
-	[HarmonyPatch(nameof(StrategyCameraController.UpdateCameraPosition))]
+	[HarmonyPatch(typeof(StrategyCameraController), nameof(StrategyCameraController.UpdateCameraPosition))]
 	public class StrategyCameraController_UpdateCameraPosition_Patch
 	{
-		private static bool Prefix(ref StrategyCameraController __instance, bool immediate)
+		private static bool Prefix(StrategyCameraController __instance, bool immediate)
 		{
 			if (!ModEntryPoint.MySettings!.DisableCameraSmoothing)
 			{
@@ -129,7 +149,7 @@ public class StrategyCameraController_UpdateInput_Patch
 	    __instance._movementVelocity = Vector3.Lerp(__instance._movementVelocity, __instance.transform.rotation.OnlyEulerY() * vector3_1, t);
 	    __instance._targetPosition += 50f * fixedDeltaTime * __instance._movementVelocity;
 	    if (__instance._movementVelocity.magnitude > 1.0 / 1000.0)
-	      __instance._moveToTarget = new Vector3?();
+	      __instance._moveToTarget = null;
 	    if (__instance._moveToTarget.HasValue)
 	    {
 	      __instance._moveTimer += fixedDeltaTime;
@@ -137,7 +157,7 @@ public class StrategyCameraController_UpdateInput_Patch
 	      if (__instance._moveTimer > 5.0)
 	      {
 	        __instance._targetPosition = __instance._moveToTarget.Value;
-	        __instance._moveToTarget = new Vector3?();
+	        __instance._moveToTarget = null;
 	      }
 	    }
 	    Vector3 vector3_2 = __instance.ConsumePanOffset();
@@ -145,7 +165,7 @@ public class StrategyCameraController_UpdateInput_Patch
 	    if (flag)
 	    {
 	      __instance._targetPosition += vector3_2;
-	      __instance._moveToTarget = new Vector3?();
+	      __instance._moveToTarget = null;
 	      if (__instance._panDragPixels > (double) __instance.panClickSlopPixels)
 	        __instance.FollowCar = null;
 	    }
@@ -204,8 +224,6 @@ public class StrategyCameraController_UpdatePosition_Patch
 		{
 			return Constants.EXECUTE_ORIGINAL;
 		}
-		
-		//TODO deze nog nodig? immediate is altijd true
 
 		var rotation = Quaternion.Euler(__instance._angleX, __instance._angleY + __instance._extraRotationY, 0.0f);
 		var position = __instance._targetPosition + rotation * (Vector3.back * __instance._distance);

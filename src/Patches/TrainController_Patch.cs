@@ -12,6 +12,7 @@ public class TrainController_Patch
 	{
 		if (!ModEntryPoint.MySettings!.PlaceAvatarInChairOnSelectCar || !value.IsLocomotive) { return; }
 
+		//TODO this doesnt work anymore
 		CameraSelector.shared.JumpToSeatWithoutCameraChange();
 	}
 }

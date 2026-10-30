@@ -19,7 +19,10 @@ Other tweaks:
 
 ## How to install
 
-TODO
+1. Download this mods zip and extract it into Documents/Railroader/Mods
+2. In RailRoader, enable Preferences → Features → Experimental → Allow Unsafe DLL Mods
+3. Restart the game
+4. Main menu → Mods → checkbox on this mod
 
 ## Support me
 
