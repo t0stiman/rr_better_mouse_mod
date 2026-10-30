@@ -6,7 +6,7 @@
 	"license": "MIT",
 	"assemblies": ["better_mouse_mod.dll"],
 	"dependencies": {
-		"required": [ "rr/game >=0.6.0" ]
+		"required": [ "rr/game >=0.6.1" ]
 	},
 	"url": "https://nexusmods.com/railroader/mods/10",
 	"scope": "optional"

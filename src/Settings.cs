@@ -6,27 +6,25 @@ namespace better_mouse_mod;
 	
 public class Settings
 {
+	private const string FILE_NAME = "Settings.xml";
+	
 	//Camera
 	public bool ThirdPersonToggleMode = true;
 	public bool DisableCameraSmoothing = true;
 
 	//Vehicle controls
-	public bool ChangeThrottleNotchCount_Steam = false;
-	public int ThrottleNotchCount_Steam = 8;
-	// private string ThrottleNotchCount_Steam_text = null;
-
 	public float Notched_RepeatInterval = 0.10f;
-	// private string Notched_RepeatInterval_text;
-
 	public float Smooth_RepeatInterval = 0.01f; //0.05 is the default in VirtualRepeatingInput constructor
-	// private string Smooth_RepeatInterval_text;
 
 	// public float ReverserStepSize => ReverserStepSizePercent / 100f;
 	// public int ReverserStepSizePercent = 10;
 	// private string ReverserStepSizePercent_text = null;
 
+	public bool ChangeThrottleNotchCount_Diesel = false;
+	public int ThrottleNotchCount_Diesel = 8;
+
 	//Locomotive switching
-	public bool PlaceAvatarInChairOnSelectCar = false;
+	public bool PlaceAvatarInChairOnSelectCar = true; //todo false by default
 	// public bool SwitchCarsWithButton = true;
 
 	//other tweaks
@@ -34,7 +32,7 @@ public class Settings
 	public bool ZoomDependentSwitchRange = true;
 
 	//logging stuff
-	public bool LogToConsole = false;
+	public bool LogToConsole = true; //todo false by default
 	public bool EnableDebugLogs = false;
 
 	public void Setup()
