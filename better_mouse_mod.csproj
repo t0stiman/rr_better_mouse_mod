@@ -1,11 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<TargetFramework>net472</TargetFramework>
-		<LangVersion>10</LangVersion>
-		<WarningsAsErrors>CS8600;CS8602;CS8603</WarningsAsErrors>
+		<LangVersion>14</LangVersion>
+		
 		<PackageId>better_mouse_mod</PackageId>
 		<RootNamespace>better_mouse_mod</RootNamespace>
+
 		<Nullable>enable</Nullable>
+		<WarningsAsErrors>Nullable</WarningsAsErrors>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -30,6 +32,11 @@
 		<PackageReference Include="Lib.Harmony" Version="2.4.3" />
 
 		<Publicize Include="Railroader" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Content Include=".github\Directory.Build.targets" />
+	  <Content Include=".github\workflows\build.yml" />
 	</ItemGroup>
 </Project>
 
