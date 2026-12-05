@@ -23,6 +23,7 @@
 		<!-- others -->
 		<Reference Include="KeyValue.Runtime" />
 		<Reference Include="KinematicCharacterController" />
+		<Reference Include="RailroaderModSettings" />
 
 		<!-- Nuget -->
 		<PackageReference Include="Krafs.Publicizer" Version="2.2.1">

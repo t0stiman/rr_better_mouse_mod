@@ -33,6 +33,11 @@ jobs:
         run: |
           curl -fL -u "$DL_USER:$DL_PASS" -o "${GAME_BRANCH}.zip" "https://tostiman.com/steam/railroader/${GAME_BRANCH}.zip"
           unzip "${GAME_BRANCH}.zip" -d dlls
+          
+      - name: Download RailroaderModSettings.dll
+        run: |
+          curl -fL -u "$DL_USER:$DL_PASS" -o "RailroaderModSettings.dll" "https://tostiman.com/steam/railroader/RailroaderModSettings.dll"
+          mv RailroaderModSettings.dll dlls
 
       - name: Setup Directory.Build.targets
         run: cp .github/Directory.Build.targets .
@@ -56,6 +61,6 @@ jobs:
       - name: Upload mod files
         uses: actions/upload-artifact@v7
         with: 
-          name: ${{ env.DLL_NAME }}
+          name: 'Better Controls Mod'
           if-no-files-found: error
           path: artifact

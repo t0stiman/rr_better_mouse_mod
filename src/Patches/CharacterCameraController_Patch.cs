@@ -6,8 +6,6 @@ using UnityEngine;
 
 namespace better_mouse_mod.Patches;
 
-// todo when switching from 1st to 3rd cam, remember toggle status
-
 /// <summary>
 /// move the 1st person camera
 /// </summary>

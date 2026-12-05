@@ -2,6 +2,7 @@
 using System.Reflection;
 using HarmonyLib;
 using Railroader.Modding;
+using RailroaderModSettings;
 
 namespace better_mouse_mod;
 
@@ -15,13 +16,16 @@ public sealed class ModEntryPoint : IModEntryPoint
 	{
 		Context = context;
 		
-		MySettings = new Settings();
-		MySettings.Setup();
-		
 		try
 		{
 			harmony = new Harmony(context.ModIdentifier);
 			harmony.PatchAll(Assembly.GetExecutingAssembly());
+			
+			MySettings = SettingsRegistry.Register<Settings>(
+					Context.ModIdentifier,
+					"Better Controls Mod"
+				)
+				.GetValues<Settings>();
 		}
 		catch (Exception ex)
 		{
