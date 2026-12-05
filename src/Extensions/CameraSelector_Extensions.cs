@@ -3,22 +3,14 @@
 public static class CameraSelector_Extensions
 {
 	/// <summary>
-	/// same as CameraSelector.JumpToSeat but doesn't switch to first person camera
+	/// Put the player in the seat of newSelectedCar. Same as CameraSelector.JumpToSeat but doesn't switch to first person camera
 	/// </summary>
-	public static void JumpToSeatWithoutCameraChange(this CameraSelector deez)
+	public static void JumpToSeatWithoutCameraChange(this CameraSelector deez, Model.Car car)
 	{
-		var selectedCar = TrainController.Shared.SelectedCar;
-
-		if (selectedCar == null)
+		var bestSeat = deez.FindBestSeat(car, deez.character.character.Seat);
+		if (bestSeat is null) // no unoccupied seats
 		{
-			ModEntryPoint.Error($"{nameof(JumpToSeatWithoutCameraChange)}: No selected car.");
-			return;
-		}
-
-		var bestSeat = deez.FindBestSeat(selectedCar, deez.character.character.Seat);
-		if (bestSeat == null) // no unoccupied seats
-		{
-			deez.character.JumpToCar(selectedCar);
+			deez.character.JumpToCar(car);
 		}
 		else // yes unoccupied seat(s)
 		{

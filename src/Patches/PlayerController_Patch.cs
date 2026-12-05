@@ -1,29 +1,9 @@
-﻿using better_mouse_mod.Extensions;
-using Character;
+﻿using Character;
 using HarmonyLib;
 using UI;
 using UnityEngine;
 
 namespace better_mouse_mod.Patches;
-
-//todo
-
-// [HarmonyPatch(typeof(PlayerController))]
-// [HarmonyPatch(nameof(PlayerController.JumpToCar))]
-// public class PlayerController_JumpToCar_Patch
-// {
-// 	private static bool Prefix(Model.Car car)
-// 	{
-// 		if (!ModEntryPoint.MySettings!.SwitchCarsWithButton)
-// 		{
-// 			return true;
-// 		}
-//
-// 		TrainController.Shared.SelectedCar = car;
-// 		CameraSelector.shared.JumpToSeatWithoutCameraChange();
-// 		return Constants.SKIP_ORIGINAL;
-// 	}
-// }
 
 [HarmonyPatch(typeof(PlayerController))]
 [HarmonyPatch(nameof(PlayerController.HandleCharacterInput))]
@@ -60,15 +40,29 @@ public class PlayerController_HandleCharacterInput_Patch
 			inputs.Run = shared.ModifierRun;
 		}
 
-		var num = __instance._characterInputs.Lean == Lean.Off ? 0 : (inputs.Lean == Lean.Off ? 1 : 0);
-		__instance._characterInputs = inputs;
-		// if (num != 0)
-		// {
-		// 	__instance.character.motor.SetRotation(Quaternion.LookRotation(Vector3.ProjectOnPlane(__instance.cameraContainer.rotation * Vector3.forward, Vector3.up)));
-		// 	__instance.cameraContainer.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(__instance.cameraContainer.rotation * Vector3.right, Vector3.forward));
-		// }
+		// some code removed here
+		
 		__instance.character.SetInputs(ref inputs);
 
 		return Constants.SKIP_ORIGINAL;
 	}
 }
+
+//todo
+
+// [HarmonyPatch(typeof(PlayerController))]
+// [HarmonyPatch(nameof(PlayerController.JumpToCar))]
+// public class PlayerController_JumpToCar_Patch
+// {
+// 	private static bool Prefix(Model.Car car)
+// 	{
+// 		if (!ModEntryPoint.MySettings!.SwitchCarsWithButton)
+// 		{
+// 			return true;
+// 		}
+//
+// 		TrainController.Shared.SelectedCar = car;
+// 		CameraSelector.shared.JumpToSeatWithoutCameraChange();
+// 		return Constants.SKIP_ORIGINAL;
+// 	}
+// }

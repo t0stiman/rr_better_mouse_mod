@@ -4,6 +4,12 @@
         <ReferencePath>$(RrInstallDir)/Railroader_Data/Managed/;</ReferencePath>
         <AssemblySearchPaths>$(AssemblySearchPaths);$(ReferencePath);</AssemblySearchPaths>
     </PropertyGroup>
+    
+    <ItemGroup>
+		<Reference Update="RailroaderModSettings">
+			<HintPath>/mnt/Data/SteamLibrary/steamapps/compatdata/1683150/pfx/drive_c/users/steamuser/Documents/Railroader/Mods/RailroaderModSettings/RailroaderModSettings.dll</HintPath>
+		</Reference>
+	</ItemGroup>
 
     <Target Name="PostBuild" AfterTargets="PostBuildEvent">
         <!-- Copy to mods folder -->
