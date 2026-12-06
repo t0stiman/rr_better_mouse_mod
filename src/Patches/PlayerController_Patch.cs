@@ -48,7 +48,7 @@ public class PlayerController_HandleCharacterInput_Patch
 	}
 }
 
-//todo
+//todo disabled because of crashes
 
 // [HarmonyPatch(typeof(PlayerController))]
 // [HarmonyPatch(nameof(PlayerController.JumpToCar))]

@@ -20,8 +20,6 @@ public sealed class Settings
 	//Vehicle controls
 	private const string vehicle_controls = "Vehicle Controls";
 	
-	//TODO missing in settings menu
-	
 	// How fast vehicle control inputs should be repeated when holding the button (in milliseconds)
 	[ModSetting(
 		"Repeat interval for notched controls in milliseconds. Recommended: 150",
