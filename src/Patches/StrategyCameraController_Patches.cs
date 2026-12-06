@@ -21,7 +21,8 @@ public class StrategyCameraController_Patches
 	[HarmonyPatch(nameof(StrategyCameraController.UpdateInput))]
 	private static bool UpdateInput_Prefix(ref StrategyCameraController __instance)
 	{
-		if (!ModEntryPoint.MySettings!.DisableCameraSmoothing && !ModEntryPoint.MySettings.ThirdPersonToggleMode)
+		Settings settings = ModEntryPoint.MySettings!;
+		if (!settings.DisableCameraSmoothing)
 		{
 			return Constants.EXECUTE_ORIGINAL;
 		}
@@ -33,8 +34,11 @@ public class StrategyCameraController_Patches
 			GameInput.Shared.GetMovement(__instance.normalSpeed, __instance.fastSpeed, __instance.fasterSpeed);
 		__instance._movementInput = new Vector3(movement.x, 0.0f, movement.z);
 
-		// this is moving the camera with Q and E
-		__instance._angleYRateInput = movement.y / 5f;
+		// ======= changed: ======
+		
+		__instance._angleYRateInput += movement.y / 60f;
+		
+		// ======= unchanged: ======
 
 		bool doPanning = false;
 		bool doLookEnable = false;
@@ -75,27 +79,19 @@ public class StrategyCameraController_Patches
 
 		if (doLookEnable)
 		{
-			if (ModEntryPoint.MySettings!.ThirdPersonToggleMode)
-			{
-				__instance._rotateStarted = !__instance._rotateStarted;
+			__instance._rotateStarted = !__instance._rotateStarted;
 
-				if (__instance._rotateStarted)
-				{
-					UIStateArbiter.MouseLookActive = true;
-				}
-				else
-				{
-					UIStateArbiter.MouseLookActive = false;
-				}
+			if (__instance._rotateStarted)
+			{
+				UIStateArbiter.MouseLookActive = true;
 			}
 			else
 			{
-				__instance._rotateStartPosition = Input.mousePosition;
-				__instance._rotateStarted = true;
+				UIStateArbiter.MouseLookActive = false;
 			}
 		}
 
-		if (__instance._rotateStarted && !ModEntryPoint.MySettings!.ThirdPersonToggleMode &&
+		if (__instance._rotateStarted &&
 		    !Input.GetMouseButton(Constants.RIGHT_MOUSE_BUTTON))
 		{
 			__instance._rotateStarted = false;
@@ -103,23 +99,10 @@ public class StrategyCameraController_Patches
 
 		if (__instance._rotateStarted)
 		{
-			if (ModEntryPoint.MySettings!.DisableCameraSmoothing || ModEntryPoint.MySettings!.ThirdPersonToggleMode)
-			{
-				var lookInput = GameInput.Shared.LookDelta;
-				//y and x intentionally reversed
-				__instance._angleYDragInput = lookInput.x;
-				__instance._angleXDragInput = -lookInput.y;
-			}
-			else
-			{
-				__instance._rotateCurrentPosition = Input.mousePosition;
-				Vector3 vector3 = __instance._rotateStartPosition - __instance._rotateCurrentPosition;
-
-				__instance._rotateStartPosition = __instance._rotateCurrentPosition;
-				int num = Preferences.MouseLookInvert ? -1 : 1;
-				__instance._angleYDragInput += (float)(-(double)vector3.x * 0.8500000238418579);
-				__instance._angleXDragInput += (float)(num * (double)vector3.y * 0.5);
-			}
+			var lookInput = GameInput.Shared.LookDelta;
+			//y and x intentionally reversed
+			__instance._angleYDragInput = lookInput.x;
+			__instance._angleXDragInput = -lookInput.y;
 		}
 
 		// ======= unchanged: ======
@@ -128,7 +111,7 @@ public class StrategyCameraController_Patches
 		{
 			__instance.ClearBankedInput();
 		}
-
+		
 		return Constants.SKIP_ORIGINAL;
 	}
 
@@ -201,12 +184,11 @@ public class StrategyCameraController_Patches
 			__instance._targetPosition = __instance.SnapToGround(__instance._targetPosition);
 
 		__instance._extraRotationY = num;
-
 		__instance._distanceVelocity = Mathf.Lerp(__instance._distanceVelocity, __instance._distanceScrollInput, t);
 
 		// ============== changed: ==============
 
-		// __instance.ClearBankedInput();
+		__instance._distanceScrollInput = 0.0f;
 		__instance._distance += __instance._distanceVelocity * __instance.ZoomDelta * fixedDeltaTime;
 
 		__instance._angleY += __instance._angleYDragInput * Preferences.MouseLookSpeed;
@@ -219,29 +201,6 @@ public class StrategyCameraController_Patches
 		__instance.CalculatePositionRotation(out var position1, out var rotation1);
 		__instance.MoveAboveGround(ref position1, ref rotation1);
 		__instance.SetPositionRotation(position1, rotation1, immediate);
-
-		return Constants.SKIP_ORIGINAL;
-	}
-	
-	/// <summary>
-	/// Disable camera smoothing
-	/// </summary>
-	[HarmonyPrefix]
-	[HarmonyPatch(nameof(StrategyCameraController.UpdatePosition))]
-
-	private static bool UpdatePosition_Prefix(ref StrategyCameraController __instance, bool immediate)
-	{
-		if (immediate || !ModEntryPoint.MySettings!.DisableCameraSmoothing)
-		{
-			return Constants.EXECUTE_ORIGINAL;
-		}
-
-		var rotation = Quaternion.Euler(__instance._angleX, __instance._angleY + __instance._extraRotationY, 0.0f);
-		var position = __instance._targetPosition + rotation * (Vector3.back * __instance._distance);
-
-		var transform = __instance.transform;
-		transform.position = position;
-		transform.rotation = rotation;
 
 		return Constants.SKIP_ORIGINAL;
 	}

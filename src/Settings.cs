@@ -7,9 +7,6 @@ public sealed class Settings
 	//Camera
 	private const string camera = "Camera";
 	
-	[ModSetting("Toggle 3rd person camera movement with right click instead of holding", Section = camera)]
-	public bool ThirdPersonToggleMode = true;
-	
 	[ModSetting("Disable camera smoothing, makes the controls much more direct", Section = camera)]
 	public bool DisableCameraSmoothing = true;
 
