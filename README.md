@@ -3,20 +3,11 @@
 This mod for Railroader improves the game's controls.  
 All settings are off by default and can be enabled from the mod's settings menu (ctrl + F10).
 
-Camera:
 - Toggle 3rd person camera movement with right click instead of holding.
 - Disable camera rotation smoothing. This makes the controls much more direct.
-
-Vehicle controls:
-- Change the amount of throttle notches on steam locomotives.
-- Change how fast vehicle control inputs should be repeated when holding the button.
-
-Locomotive switching:  
-- When you select a locomotive, place your avatar in an unoccupied seat in the locomotive.
-
-Other tweaks:  
-- Console patch. There is a bug in Railroader where the console would close when you try to type something. Enable this to get rid of that bug.
 - Flip switches from further away when you zoom in with your camera.
+- When you select a locomotive, place your avatar in an unoccupied seat in the locomotive.
+- Change how fast vehicle control inputs should change when holding the button.
 
 ## How to install
 
