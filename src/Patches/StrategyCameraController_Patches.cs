@@ -22,21 +22,28 @@ public class StrategyCameraController_Patches
 	private static bool UpdateInput_Prefix(ref StrategyCameraController __instance)
 	{
 		Settings settings = ModEntryPoint.MySettings!;
-		if (!settings.DisableCameraSmoothing)
+		if (!settings.DisableCameraSmoothing && !settings.ThirdPersonToggleMode)
 		{
 			return Constants.EXECUTE_ORIGINAL;
 		}
 
 		// ======= unchanged: ======
 
-		// WASD and QE
+		// WASD
 		Vector3 movement =
 			GameInput.Shared.GetMovement(__instance.normalSpeed, __instance.fastSpeed, __instance.fasterSpeed);
 		__instance._movementInput = new Vector3(movement.x, 0.0f, movement.z);
 
 		// ======= changed: ======
 		
-		__instance._angleYRateInput += movement.y / 60f;
+		if (settings.DisableCameraSmoothing)
+		{
+			__instance._angleYRateInput += movement.y / 60f;
+		}
+		else
+		{
+			__instance._angleYRateInput += movement.y / 5f;
+		}
 		
 		// ======= unchanged: ======
 
@@ -79,30 +86,52 @@ public class StrategyCameraController_Patches
 
 		if (doLookEnable)
 		{
-			__instance._rotateStarted = !__instance._rotateStarted;
-
-			if (__instance._rotateStarted)
+			if (settings.ThirdPersonToggleMode)
 			{
-				UIStateArbiter.MouseLookActive = true;
+				__instance._rotateStarted = !__instance._rotateStarted;
+
+				if (__instance._rotateStarted)
+				{
+					UIStateArbiter.MouseLookActive = true;
+				}
+				else
+				{
+					UIStateArbiter.MouseLookActive = false;
+				}
 			}
 			else
 			{
-				UIStateArbiter.MouseLookActive = false;
+				__instance._rotateStartPosition = Input.mousePosition;
+				__instance._rotateStarted = true;
 			}
 		}
 
-		if (__instance._rotateStarted &&
-		    !Input.GetMouseButton(Constants.RIGHT_MOUSE_BUTTON))
+		if (__instance._rotateStarted 
+		    && !settings.ThirdPersonToggleMode 
+		    && !Input.GetMouseButton(Constants.RIGHT_MOUSE_BUTTON))
 		{
 			__instance._rotateStarted = false;
 		}
 
 		if (__instance._rotateStarted)
 		{
-			var lookInput = GameInput.Shared.LookDelta;
-			//y and x intentionally reversed
-			__instance._angleYDragInput = lookInput.x;
-			__instance._angleXDragInput = -lookInput.y;
+			if (settings.DisableCameraSmoothing || settings.ThirdPersonToggleMode)
+			{
+				var lookInput = GameInput.Shared.LookDelta;
+				//y and x intentionally reversed
+				__instance._angleYDragInput = lookInput.x;
+				__instance._angleXDragInput = -lookInput.y;
+			}
+			else
+			{
+				__instance._rotateCurrentPosition = Input.mousePosition;
+				Vector3 vector3 = __instance._rotateStartPosition - __instance._rotateCurrentPosition;
+
+				__instance._rotateStartPosition = __instance._rotateCurrentPosition;
+				int num = Preferences.MouseLookInvert ? -1 : 1;
+				__instance._angleYDragInput += (float)(-(double)vector3.x * 0.8500000238418579);
+				__instance._angleXDragInput += (float)(num * (double)vector3.y * 0.5);
+			}
 		}
 
 		// ======= unchanged: ======
@@ -181,7 +210,9 @@ public class StrategyCameraController_Patches
 				: y;
 		}
 		else if (flag)
+		{
 			__instance._targetPosition = __instance.SnapToGround(__instance._targetPosition);
+		}
 
 		__instance._extraRotationY = num;
 		__instance._distanceVelocity = Mathf.Lerp(__instance._distanceVelocity, __instance._distanceScrollInput, t);
@@ -190,10 +221,14 @@ public class StrategyCameraController_Patches
 
 		__instance._distanceScrollInput = 0.0f;
 		__instance._distance += __instance._distanceVelocity * __instance.ZoomDelta * fixedDeltaTime;
-
+		
 		__instance._angleY += __instance._angleYDragInput * Preferences.MouseLookSpeed;
 		__instance._angleX += __instance._angleXDragInput * Preferences.MouseLookSpeed;
 
+		// i dont understand why this is needed
+		__instance._angleYDragInput = 0;
+		__instance._angleXDragInput = 0;
+		
 		// ============== end of changed code ==============
 
 		__instance._distance = Mathf.Clamp(__instance._distance, 1f, 500f);
