@@ -12,7 +12,7 @@ namespace better_mouse_mod.Patches;
 /// Makes it possible to join MP games even if the host doesn't have this mod installed.
 /// </summary>
 [HarmonyPatch(typeof(GlobalGameManager), nameof(GlobalGameManager.ReconcileModsForSnapshot))]
-public class ReconcileModsForSnapshot
+public class GlobalGameManager_ReconcileModsForSnapshot_Patch
 {
 	private static void Prefix(ref Snapshot.ModConfig snapshotConfig)
 	{
